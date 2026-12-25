@@ -1,4 +1,3 @@
-```yaml
 name: Build unsigned IPA
 
 on:
@@ -81,6 +80,3 @@ jobs:
             未簽名 IPA，由 GitHub Actions 雲端 Mac（Xcode）編譯。
             安裝需用 AltStore / SideStore 以自己的 Apple ID 重簽（免費簽名 7 天續簽），或用開發者帳號正式簽名。
           files: PhotoEnglish-unsigned.ipa
-```
-
-貼完提交後告訴我，我盯編譯結果。
