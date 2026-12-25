@@ -102,3 +102,5 @@ PhotoEnglish/
   編譯錯誤，把錯誤截圖發回來即可修。
 - 跟讀評分是詞彙重合度的簡版算法，不是專業發音評測。
 - AI 標註座標由模型估計，偶有偏移，屬正常現象。
+
+<!-- build retrigger: runner capacity failure on run 3, retry -->
