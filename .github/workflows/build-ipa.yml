@@ -45,14 +45,9 @@ jobs:
         run: |
           {
             echo "Build run ${{ github.run_number }} failed. Error lines:"
-            echo '
-```
-
-'
+            
             grep -E "error:|BUILD FAILED|fatal error" build.log | head -50 || tail -50 build.log
-            echo '
-
-```'
+            
           } > failure.md
           gh issue create --title "Build failure run ${{ github.run_number }}" --body-file failure.md || true
 
