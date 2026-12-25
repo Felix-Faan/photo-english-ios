@@ -104,3 +104,4 @@ PhotoEnglish/
 - AI 標註座標由模型估計，偶有偏移，屬正常現象。
 
 <!-- build retrigger: runner capacity failure on run 3, retry -->
+<!-- retrigger 2 -->
