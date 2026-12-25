@@ -1,0 +1,86 @@
+```yaml
+name: Build unsigned IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore app icon from base64
+        run: |
+          base64 -D -i PhotoEnglish/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png.b64 \
+            -o PhotoEnglish/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
+          ls -la PhotoEnglish/Assets.xcassets/AppIcon.appiconset/
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project PhotoEnglish.xcodeproj \
+            -scheme PhotoEnglish \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build.log
+
+      - name: Report build failure as issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "Build run ${{ github.run_number }} failed. Error lines:"
+            echo '
+```
+
+'
+            grep -E "error:|BUILD FAILED|fatal error" build.log | head -50 || tail -50 build.log
+            echo '
+
+```'
+          } > failure.md
+          gh issue create --title "Build failure run ${{ github.run_number }}" --body-file failure.md || true
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/PhotoEnglish.app"
+          test -d "$APP_PATH"
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r PhotoEnglish-unsigned.ipa Payload
+          ls -lh PhotoEnglish-unsigned.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PhotoEnglish-unsigned-ipa
+          path: PhotoEnglish-unsigned.ipa
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Unsigned IPA build ${{ github.run_number }}
+          body: |
+            未簽名 IPA，由 GitHub Actions 雲端 Mac（Xcode）編譯。
+            安裝需用 AltStore / SideStore 以自己的 Apple ID 重簽（免費簽名 7 天續簽），或用開發者帳號正式簽名。
+          files: PhotoEnglish-unsigned.ipa
+```
+
+貼完提交後告訴我，我盯編譯結果。
